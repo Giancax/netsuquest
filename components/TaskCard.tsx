@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Task, TaskDifficulty } from '../types';
 import { Button } from './Button';
 
@@ -21,32 +21,42 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onToggle, onDelete, on
   const [editTitle, setEditTitle] = useState(task.title);
   const [editDesc, setEditDesc] = useState(task.description);
 
+  useEffect(() => {
+    setEditTitle(task.title);
+    setEditDesc(task.description);
+  }, [task.title, task.description]);
+
   const diffColor = DIFFICULTY_COLORS[task.difficulty];
 
+  const formattedDueDate = useMemo(() => {
+    return task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '';
+  }, [task.dueDate]);
+
   const handleSave = () => {
-    if (editTitle.trim()) {
-      onEdit(task.id, editTitle, editDesc);
+    const trimmedTitle = editTitle.trim();
+    if (trimmedTitle) {
+      onEdit(task.id, trimmedTitle, editDesc.trim());
       setIsEditing(false);
     }
   };
 
   return (
     <div className={`relative group transition-all duration-300 ${task.completed ? 'opacity-50 grayscale' : 'hover:scale-[1.01]'}`}>
-        
+
         {/* Holographic Card Container */}
         <div className={`glass-card p-4 rounded-xl border-l-4 ${task.completed ? 'border-l-slate-600' : diffColor.split(' ')[0]} relative overflow-hidden`}>
-            
+
             {/* Tech Background Grid */}
             <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none"></div>
 
             <div className="relative z-10 flex gap-4 items-start">
-                
+
                 {/* Interactive Checkbox */}
                 <button
                     onClick={() => onToggle(task.id)}
                     className={`mt-1 w-6 h-6 rounded flex items-center justify-center border-2 transition-all duration-300 shrink-0 ${
-                        task.completed 
-                        ? 'bg-emerald-500 border-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]' 
+                        task.completed
+                        ? 'bg-emerald-500 border-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]'
                         : 'bg-slate-900/50 border-slate-600 hover:border-indigo-400'
                     }`}
                 >
@@ -56,13 +66,13 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onToggle, onDelete, on
                 <div className="flex-1 min-w-0">
                     {isEditing ? (
                         <div className="flex flex-col gap-2">
-                            <input 
+                            <input
                                 value={editTitle}
                                 onChange={(e) => setEditTitle(e.target.value)}
                                 className="w-full bg-slate-900/80 border border-indigo-500/50 rounded px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                 placeholder="Título"
                             />
-                            <textarea 
+                            <textarea
                                 value={editDesc}
                                 onChange={(e) => setEditDesc(e.target.value)}
                                 className="w-full bg-slate-900/80 border border-slate-600 rounded px-3 py-2 text-white text-xs resize-none h-20 focus:outline-none"
@@ -92,17 +102,17 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onToggle, onDelete, on
                                     )}
                                 </div>
                             </div>
-                            
+
                             {/* RPG Intro */}
                             {task.rpgIntro && (
                                 <p className="text-xs text-indigo-300 italic mt-1 font-serif">"{task.rpgIntro}"</p>
                             )}
-                            
+
                             {/* Original Description */}
                             <div className="mt-2 bg-slate-900/50 p-2 rounded border border-slate-700/50">
                                 <p className="text-xs text-slate-400 font-mono">{task.description}</p>
                             </div>
-                            
+
                             <div className="flex items-center gap-3 mt-3 text-xs font-mono text-slate-500">
                                 <span className="flex items-center gap-1 text-indigo-300">
                                     <span>✨</span> +{task.xpReward} XP
@@ -110,9 +120,9 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onToggle, onDelete, on
                                 <span className="flex items-center gap-1 text-amber-300">
                                     <span>💰</span> +{task.goldReward} G
                                 </span>
-                                {task.dueDate && (
+                                {formattedDueDate && (
                                     <span className="flex items-center gap-1">
-                                        <span>⏳</span> {new Date(task.dueDate).toLocaleDateString()}
+                                        <span>⏳</span> {formattedDueDate}
                                     </span>
                                 )}
                             </div>
