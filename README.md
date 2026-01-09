@@ -16,5 +16,15 @@ View your app in AI Studio: https://ai.studio/apps/temp/1
 1. Install dependencies:
    `npm install`
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+3. Start the local database (json-server) on port 3002:
+   `npm run server`
+   - Data is stored in `server/db.json`. You can pre-populate `users`, `tasks`, or `sharedTasks` there.
+   - Update `services/apiConfig.ts` if you want to point to another host/IP.
+4. Run the app (in another terminal):
    `npm run dev`
+
+### Register/login flow against the local DB
+
+- Registration hits `POST /users` on the json-server backend. New users are persisted in `server/db.json`, and an initial task is created automatically.
+- Login searches `users` by email or username (password match required). Make sure you register with an `@netsupport.cl` email to satisfy the frontend validation.
+- If you restart the server, existing data remains in `server/db.json`; delete or edit that file to reset the dataset.
